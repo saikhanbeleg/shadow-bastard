@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Shadow Bastard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gc"></canvas>
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="lives-row" id="livesRow"></div>
+      <div class="hp-wrap"><div class="hp-label">HP</div><div id="hpBar"><div id="hpFill" style="width:100%"></div></div></div>
+      <div class="hp-wrap"><div class="hp-label">SP</div><div id="stamBar"><div id="stamFill" style="width:100%"></div></div></div>
+    </div>
+    <div class="hud-center">
+      <div class="act-label" id="actLabel">ACT I</div>
+      <div class="level-title" id="lvTitle">LEVEL 1</div>
+      <div class="stars-row" id="starsRow">☆☆☆</div>
+    </div>
+    <div class="hud-right">
+      <div class="coins-disp" id="coinsDisp">🪙 0</div>
+      <div class="weapon-name" id="wepDisp">SWORD</div>
+    </div>
+  </div>
+  <!-- Combo display -->
+  <div id="comboDisplay"><div id="comboNum">0</div><div id="comboLabel">COMBO</div></div>
+  <!-- Ability bar -->
+  <div id="abilityBar">
+    <div class="abil-slot" id="abilSlot0" title="Dash Strike (Q)"><span>⚡</span><div class="abil-cd" id="abil0cd" style="height:0%"></div></div>
+    <div class="abil-slot" id="abilSlot1" title="Shockwave (R)"><span>💥</span><div class="abil-cd" id="abil1cd" style="height:0%"></div></div>
+  </div>
+  <!-- Weapon bar -->
+  <div id="wbar">
+    <div class="wslot active" id="ws0" onclick="selSlot(0)"><span class="wk">1</span><span class="wi" id="wi0">⚔️</span><span class="wn" id="wn0">SWORD</span></div>
+    <div class="wslot" id="ws1" onclick="selSlot(1)"><span class="wk">2</span><span class="wi" id="wi1">🗡️</span><span class="wn" id="wn1">DAGGER</span></div>
+    <div class="wslot" id="ws2" onclick="selSlot(2)"><span class="wk">3</span><span class="wi" id="wi2">🏹</span><span class="wn" id="wn2">BOW</span></div>
+  </div>
+  <div id="keysHint"><span id="kHint">A/D MOVE &nbsp; W JUMP &nbsp; S ROLL &nbsp; F ATK &nbsp; Q DASH &nbsp; R WAVE &nbsp; E SHOP</span></div>
+  <div id="dFlash"></div>
+  <div id="lvTrans">LEVEL COMPLETE</div>
+  <div id="bossBar"><div id="bossName">Boss</div><div id="bossHpWrap"><div id="bossHpFill" style="width:100%"></div></div></div>
+  <div id="saveNotif">💾 PROGRESS SAVED</div>
+  <button id="pauseBtn" onclick="togglePause()">⏸ PAUSE</button>
+
+  <!-- ===== MOBILE TOUCH CONTROLS ===== -->
+  <div id="touchControls">
+    <div id="joystickZone"><div id="joystickBase"></div><div id="joystickKnob"></div></div>
+    <div class="tBtn" id="btnJump" style="position:absolute;bottom:100px;right:90px;width:56px;height:56px">
+      <span style="font-size:18px">↑</span><span style="font-size:8px;letter-spacing:1px">JUMP</span>
+    </div>
+    <div class="tBtn" id="btnAtk" style="position:absolute;bottom:30px;right:20px;width:70px;height:70px;border-color:rgba(204,26,0,.6)">
+      <span style="font-size:22px">⚔️</span><span style="font-size:8px;letter-spacing:1px">ATK</span>
+    </div>
+    <div class="tBtn" id="btnRoll" style="position:absolute;bottom:30px;right:100px;width:52px;height:52px">
+      <span style="font-size:16px">🌀</span><span style="font-size:7px;letter-spacing:1px">ROLL</span>
+    </div>
+    <div class="tBtn" id="btnDash" style="position:absolute;bottom:100px;right:20px;width:52px;height:52px">
+      <span style="font-size:16px">⚡</span><span style="font-size:7px;letter-spacing:1px">DASH</span>
+    </div>
+  </div>
+
+  <!-- ===== PAUSE ===== -->
+  <div class="OL hidden" id="olPause">
+    <div class="pause-title">Paused</div>
+    <div class="pause-sub">GAME SUSPENDED</div>
+    <div class="pause-btns">
+      <button class="menu-btn" onclick="togglePause()">▶ RESUME</button>
+      <button class="menu-btn" onclick="pauseRestart()">↺ RESTART LEVEL</button>
+      <button class="menu-btn" onclick="pauseHome()" style="font-size:12px;padding:10px 32px">🏠 GO BACK TO HOME</button>
+    </div>
+  </div>
+  <!-- ===== START ===== -->
+  <div class="OL" id="olStart">
+    <div class="big-title">Shadow Bastard</div>
+    <div class="sub-title">Steel · Blood · Glory</div>
+    <div class="wsel-grid" id="startWGrid"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="menu-btn" onclick="goKeys()">⚙️ KEYBINDS</button>
+      <button class="menu-btn" onclick="enterFray()">ENTER THE FRAY</button>
+    </div>
+    <div id="savedNotice" style="margin-top:14px;font-size:10px;color:#4a3010;letter-spacing:2px;display:none">✓ SAVED PROGRESS LOADED</div>
+  </div>
+  <!-- ===== KEYBINDS ===== -->
+  <div class="OL hidden" id="olKeys">
+    <div class="kb-title">Key Bindings</div>
+    <div class="kb-sub">CLICK ANY ROW · THEN PRESS YOUR KEY</div>
+    <div style="background:rgba(30,10,0,.9);border:1px solid #cc4400;padding:8px 20px;margin-bottom:14px;font-size:11px;color:#ff6622;letter-spacing:2px;text-align:center;max-width:420px;display:none" id="kbWarn"></div>
+    <div class="kb-grid" id="kbGrid"></div>
+    <button class="menu-btn" onclick="saveKeys()">SAVE &amp; RETURN</button>
+  </div>
+  <!-- ===== LEVEL MAP ===== -->
+  <div class="OL hidden" id="olMap">
+    <div class="act-banner" id="mapActTitle">Act I — The Village</div>
+    <div class="act-stars" id="mapStars">★ 0 / 0</div>
+    <div class="map-preview"><canvas id="mapCanvas" width="500" height="200"></canvas></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+      <button class="map-enter-btn" onclick="enterLevel()">⚔ ENTER</button>
+      <button class="menu-btn" onclick="pauseHome()" style="font-size:11px;padding:9px 22px;opacity:0.75">🏠 HOME</button>
+    </div>
+    <div class="levels-strip" id="lvStrip"></div>
+  </div>
+  <!-- ===== SHOP ===== -->
+  <div class="OL hidden" id="olShop">
+    <div class="shop-title">The Armory</div>
+    <div class="shop-gold" id="shopGold">🪙 0 Gold</div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <button class="menu-btn" onclick="closeShop()">RETURN TO BATTLE</button>
+  </div>
+  <!-- ===== DEATH ===== -->
+  <div class="OL hidden" id="olDeath">
+    <div class="death-title">You Died</div>
+    <div class="ol-sub" id="deathSub">You have been SLAIN</div>
+    <button class="menu-btn" onclick="retryLevel()">TRY AGAIN</button>
+    <button class="menu-btn" onclick="goMap()" style="font-size:11px;padding:9px 28px;margin-top:2px">LEVEL MAP</button>
+  </div>
+  <!-- ===== BOSS INTRO ===== -->
+  <div class="OL hidden" id="olBoss">
+    <div class="boss-title" id="bossTitleTxt">⚔️ BOSS FIGHT ⚔️</div>
+    <div class="ol-sub" id="bossSub">THE WARLORD AWAITS</div>
+    <button class="menu-btn" onclick="startBoss()">FACE YOUR FATE</button>
+  </div>
+  <!-- ===== LEVEL WIN ===== -->
+  <div class="OL hidden" id="olWin">
+    <div class="win-title" id="winTitleTxt">Victory!</div>
+    <div class="ol-sub" id="winSub">THE PATH CLEARS</div>
+    <div id="winStars" style="font-size:32px;margin-bottom:16px">★★☆</div>
+    <div id="trophyWrap" style="display:none;margin-bottom:18px">
+      <div id="trophyIcon" onclick="openLetter()" title="Click trophy" style="font-size:52px;cursor:pointer;filter:drop-shadow(0 0 14px #ffcc0088);animation:trophyPop .6s cubic-bezier(.18,.89,.32,1.28) both,trophyGlow 2s ease-in-out infinite .6s;display:inline-block">🏆</div>
+      <div style="font-size:10px;color:#c8922a;letter-spacing:2px;margin-top:4px">CLICK TROPHY</div>
+    </div>
+    <button class="menu-btn" onclick="goShopOrMap()">CONTINUE</button>
+  </div>
+  <!-- ===== TROPHY LETTER ===== -->
+  <div class="OL hidden" id="olLetter" style="z-index:200">
+    <div id="letterPaper">
+      <div id="letterSeal">🏆</div>
+      <div id="letterTitle">CERTIFICATE OF VICTORY</div>
+      <div id="letterDivider">— ✦ —</div>
+      <div id="letterBody">Brave warrior,<br><br>You have proven your worth.</div>
+      <div id="letterSig">— The Shadow Bastard Chronicle —</div>
+      <button class="menu-btn" onclick="closeLetter()" style="margin-top:18px;font-size:12px;padding:8px 28px">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+
+</body>
+</html>
